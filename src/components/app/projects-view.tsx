@@ -13,6 +13,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { ScrollArea } from '../ui/scroll-area';
 import { Textarea } from '../ui/textarea';
 import { format } from 'date-fns';
+import { useLocale } from '@/lib/i18n/locale-provider';
 
 interface ProjectsViewProps {
   projects: Project[];
@@ -29,6 +30,7 @@ export default function ProjectsView({ projects, suppliers, categories, onAddPro
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isAddSupplierDialogOpen, setIsAddSupplierDialogOpen] = useState(false);
   const [selectedSuppliers, setSelectedSuppliers] = useState<string[]>([]);
+  const { t } = useLocale();
   
   const handleAddProject = () => {
     if (newProjectName.trim()) {
@@ -116,22 +118,22 @@ export default function ProjectsView({ projects, suppliers, categories, onAddPro
       <Card>
         <CardHeader>
           <Button variant="ghost" onClick={() => setSelectedProject(null)} className="h-auto p-0 mb-2 w-min">
-             &larr; Back to Projects
+             {t('backToProjects')}
           </Button>
           <CardTitle>{selectedProject.name}</CardTitle>
-          <CardDescription>Manage the suppliers for this project.</CardDescription>
+          <CardDescription>{t('manageProjectSuppliers')}</CardDescription>
         </CardHeader>
         <CardContent>
           <Dialog open={isAddSupplierDialogOpen} onOpenChange={setIsAddSupplierDialogOpen}>
             <DialogTrigger asChild>
               <Button className="mb-4 bg-accent text-accent-foreground hover:bg-accent/90">
-                <Plus className="mr-2 h-4 w-4" /> Add Suppliers
+                <Plus className="mr-2 h-4 w-4" /> {t('addSuppliers')}
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">
               <DialogHeader>
-                <DialogTitle>Add Suppliers to Project</DialogTitle>
-                <DialogDescription>Select suppliers to add to "{selectedProject.name}".</DialogDescription>
+                <DialogTitle>{t('addSuppliersToProject')}</DialogTitle>
+                <DialogDescription>{t('selectSuppliersToAdd').replace('{projectName}', selectedProject.name)}</DialogDescription>
               </DialogHeader>
               <ScrollArea className="h-72">
                 <div className="p-4 space-y-2">
@@ -155,8 +157,8 @@ export default function ProjectsView({ projects, suppliers, categories, onAddPro
                 </div>
               </ScrollArea>
               <DialogFooter>
-                <Button variant="outline" onClick={() => setIsAddSupplierDialogOpen(false)}>Cancel</Button>
-                <Button onClick={handleAddSuppliersToProject} disabled={selectedSuppliers.length === 0} className="bg-accent text-accent-foreground hover:bg-accent/90">Add Selected</Button>
+                <Button variant="outline" onClick={() => setIsAddSupplierDialogOpen(false)}>{t('cancel')}</Button>
+                <Button onClick={handleAddSuppliersToProject} disabled={selectedSuppliers.length === 0} className="bg-accent text-accent-foreground hover:bg-accent/90">{t('addSelected')}</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -164,7 +166,7 @@ export default function ProjectsView({ projects, suppliers, categories, onAddPro
           <Accordion type="multiple" defaultValue={Object.keys(groupedSuppliers)} className="w-full">
             {Object.entries(groupedSuppliers).map(([catId, supList]) => (
               <AccordionItem value={catId} key={catId}>
-                <AccordionTrigger>{getCategoryInfo(catId)?.name || 'Uncategorized'}</AccordionTrigger>
+                <AccordionTrigger>{getCategoryInfo(catId)?.name || t('uncategorized')}</AccordionTrigger>
                 <AccordionContent>
                   <div className="space-y-2">
                   {supList.map(supplier => {
@@ -185,7 +187,7 @@ export default function ProjectsView({ projects, suppliers, categories, onAddPro
               </AccordionItem>
             ))}
           </Accordion>
-          {selectedProject.suppliers.length === 0 && <p className="text-muted-foreground text-center mt-4">No suppliers added to this project yet.</p>}
+          {selectedProject.suppliers.length === 0 && <p className="text-muted-foreground text-center mt-4">{t('noSuppliersInProject')}</p>}
         </CardContent>
       </Card>
     );
@@ -194,26 +196,26 @@ export default function ProjectsView({ projects, suppliers, categories, onAddPro
   return (
     <div>
        <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-bold tracking-tight">Project List</h2>
+        <h2 className="text-2xl font-bold tracking-tight">{t('projectList')}</h2>
         <Dialog open={isProjectFormOpen} onOpenChange={setIsProjectFormOpen}>
             <DialogTrigger asChild>
                 <Button className="bg-accent text-accent-foreground hover:bg-accent/90">
-                <Plus className="mr-2 h-4 w-4" /> Create Project
+                <Plus className="mr-2 h-4 w-4" /> {t('createProject')}
                 </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
-                <DialogTitle>Create New Project</DialogTitle>
-                <DialogDescription>Give your new project a name to get started.</DialogDescription>
+                <DialogTitle>{t('createNewProject')}</DialogTitle>
+                <DialogDescription>{t('newProjectDescription')}</DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
                 <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="name" className="text-right">Name</Label>
+                    <Label htmlFor="name" className="text-right">{t('name')}</Label>
                     <Input id="name" value={newProjectName} onChange={e => setNewProjectName(e.target.value)} className="col-span-3" />
                 </div>
                 </div>
                 <DialogFooter>
-                <Button onClick={handleAddProject} className="bg-accent text-accent-foreground hover:bg-accent/90">Create</Button>
+                <Button onClick={handleAddProject} className="bg-accent text-accent-foreground hover:bg-accent/90">{t('create')}</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
@@ -232,27 +234,27 @@ export default function ProjectsView({ projects, suppliers, categories, onAddPro
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                    <AlertDialogDescription>This action will permanently delete the project "{project.name}".</AlertDialogDescription>
+                    <AlertDialogTitle>{t('areYouSure')}</AlertDialogTitle>
+                    <AlertDialogDescription>{t('deleteProjectWarning').replace('{projectName}', project.name)}</AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => onDeleteProject(project.id)} variant="destructive">Delete</AlertDialogAction>
+                    <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => onDeleteProject(project.id)} variant="destructive">{t('delete')}</AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
                 </AlertDialog>
             </CardHeader>
             <CardContent>
-              <p className="text-xs text-muted-foreground">{project.suppliers.length} supplier(s)</p>
+              <p className="text-xs text-muted-foreground">{project.suppliers.length} {t('suppliers')}</p>
             </CardContent>
             <CardFooter>
                <Button variant="outline" className="w-full" onClick={() => setSelectedProject(project)}>
-                View Details <ChevronRight className="ml-2 h-4 w-4"/>
+                {t('viewDetails')} <ChevronRight className="ml-2 h-4 w-4"/>
                </Button>
             </CardFooter>
           </Card>
         ))}
-        {projects.length === 0 && <p className="col-span-full text-center text-muted-foreground py-8">No projects created yet.</p>}
+        {projects.length === 0 && <p className="col-span-full text-center text-muted-foreground py-8">{t('noProjectsCreated')}</p>}
       </div>
     </div>
   );
@@ -273,6 +275,7 @@ function EditableSupplierCard({
   const [isEditing, setIsEditing] = useState(false);
   const [date, setDate] = useState(projectSupplier.date ? format(new Date(projectSupplier.date), 'yyyy-MM-dd') : '');
   const [observations, setObservations] = useState(projectSupplier.observations);
+  const { t } = useLocale();
 
   const handleSave = () => {
     onUpdate(supplier.id, new Date(date).toISOString(), observations);
@@ -302,12 +305,12 @@ function EditableSupplierCard({
             </AlertDialogTrigger>
             <AlertDialogContent>
                 <AlertDialogHeader>
-                <AlertDialogTitle>Remove Supplier?</AlertDialogTitle>
-                <AlertDialogDescription>Are you sure you want to remove "{supplier.companyName}" from this project?</AlertDialogDescription>
+                <AlertDialogTitle>{t('removeSupplierFromProjectTitle')}</AlertDialogTitle>
+                <AlertDialogDescription>{t('removeSupplierFromProjectDescription').replace('{supplierName}', supplier.companyName)}</AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={() => onRemove(supplier.id)} variant="destructive">Remove</AlertDialogAction>
+                <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
+                <AlertDialogAction onClick={() => onRemove(supplier.id)} variant="destructive">{t('remove')}</AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
@@ -317,22 +320,22 @@ function EditableSupplierCard({
         {isEditing ? (
           <div className="space-y-4">
              <div>
-                <Label htmlFor={`date-${supplier.id}`}>Date</Label>
+                <Label htmlFor={`date-${supplier.id}`}>{t('date')}</Label>
                 <Input id={`date-${supplier.id}`} type="date" value={date} onChange={e => setDate(e.target.value)} />
              </div>
              <div>
-                <Label htmlFor={`obs-${supplier.id}`}>Observations</Label>
-                <Textarea id={`obs-${supplier.id}`} value={observations} onChange={e => setObservations(e.target.value)} placeholder="Project-specific observations"/>
+                <Label htmlFor={`obs-${supplier.id}`}>{t('observations')}</Label>
+                <Textarea id={`obs-${supplier.id}`} value={observations} onChange={e => setObservations(e.target.value)} placeholder={t('projectSpecificObservations')}/>
              </div>
              <div className="flex justify-end gap-2">
-                <Button variant="ghost" onClick={handleCancel}>Cancel</Button>
-                <Button onClick={handleSave} className="bg-accent text-accent-foreground hover:bg-accent/90">Save</Button>
+                <Button variant="ghost" onClick={handleCancel}>{t('cancel')}</Button>
+                <Button onClick={handleSave} className="bg-accent text-accent-foreground hover:bg-accent/90">{t('save')}</Button>
              </div>
           </div>
         ) : (
           <div>
-            <p className="text-sm"><strong className="text-muted-foreground">Date:</strong> {projectSupplier.date ? format(new Date(projectSupplier.date), 'PPP') : 'N/A'}</p>
-            <p className="text-sm mt-1"><strong className="text-muted-foreground">Observations:</strong> {projectSupplier.observations || <span className="text-muted-foreground/70">None</span>}</p>
+            <p className="text-sm"><strong className="text-muted-foreground">{t('date')}:</strong> {projectSupplier.date ? format(new Date(projectSupplier.date), 'PPP') : t('na')}</p>
+            <p className="text-sm mt-1"><strong className="text-muted-foreground">{t('observations')}:</strong> {projectSupplier.observations || <span className="text-muted-foreground/70">{t('none')}</span>}</p>
           </div>
         )}
       </CardContent>

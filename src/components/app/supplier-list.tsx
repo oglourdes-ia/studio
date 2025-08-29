@@ -23,6 +23,7 @@ import type { Category, Supplier } from '@/lib/data';
 import { SupplierForm } from './supplier-form';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '../ui/alert-dialog';
 import { format } from 'date-fns';
+import { useLocale } from '@/lib/i18n/locale-provider';
 
 interface SupplierListProps {
   suppliers: Supplier[];
@@ -42,8 +43,9 @@ export default function SupplierList({ suppliers, categories, onAddSupplier, onU
   const [isFormOpen, setIsFormOpen] = React.useState(false);
   const [supplierToEdit, setSupplierToEdit] = React.useState<Supplier | undefined>(undefined);
   const [supplierToDelete, setSupplierToDelete] = React.useState<Supplier | undefined>(undefined);
+  const { t } = useLocale();
 
-  const getCategoryName = (categoryId: string) => categories.find(c => c.id === categoryId)?.name || 'N/A';
+  const getCategoryName = (categoryId: string) => categories.find(c => c.id === categoryId)?.name || t('na');
 
   const sortedSuppliers = React.useMemo(() => {
     let sortableItems = [...suppliers];
@@ -93,7 +95,7 @@ export default function SupplierList({ suppliers, categories, onAddSupplier, onU
         <div className="relative w-full max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search suppliers..."
+            placeholder={t('searchSuppliers')}
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             className="pl-10"
@@ -101,18 +103,18 @@ export default function SupplierList({ suppliers, categories, onAddSupplier, onU
         </div>
         <Button onClick={() => { setSupplierToEdit(undefined); setIsFormOpen(true); }} className="bg-primary hover:bg-primary/90">
           <Plus className="mr-2 h-4 w-4" />
-          Add Supplier
+          {t('addSupplier')}
         </Button>
       </div>
       <div className="border rounded-lg">
         <Table>
           <TableHeader>
             <TableRow>
-              <SortableHeader sortKey="companyName">Company</SortableHeader>
-              <SortableHeader sortKey="province">Province</SortableHeader>
-              <SortableHeader sortKey="categoryCount">Categories</SortableHeader>
-              <SortableHeader sortKey="date">Date Added</SortableHeader>
-              <TableHead className="text-right">Actions</TableHead>
+              <SortableHeader sortKey="companyName">{t('company')}</SortableHeader>
+              <SortableHeader sortKey="province">{t('province')}</SortableHeader>
+              <SortableHeader sortKey="categoryCount">{t('categories')}</SortableHeader>
+              <SortableHeader sortKey="date">{t('dateAdded')}</SortableHeader>
+              <TableHead className="text-right">{t('actions')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -126,7 +128,7 @@ export default function SupplierList({ suppliers, categories, onAddSupplier, onU
                       {supplier.categories.map(catId => (
                         <Badge key={catId} variant="secondary">{getCategoryName(catId)}</Badge>
                       ))}
-                      {supplier.categories.length === 0 && <span className="text-muted-foreground text-xs">N/A</span>}
+                      {supplier.categories.length === 0 && <span className="text-muted-foreground text-xs">{t('na')}</span>}
                     </div>
                   </TableCell>
                   <TableCell>{format(new Date(supplier.date), 'PPP')}</TableCell>
@@ -141,11 +143,11 @@ export default function SupplierList({ suppliers, categories, onAddSupplier, onU
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => { setSupplierToEdit(supplier); setIsFormOpen(true); }}>
                           <Edit className="mr-2 h-4 w-4" />
-                          <span>Edit</span>
+                          <span>{t('edit')}</span>
                         </DropdownMenuItem>
                         <DropdownMenuItem className="text-destructive" onClick={() => setSupplierToDelete(supplier)}>
                           <Trash2 className="mr-2 h-4 w-4" />
-                          <span>Delete</span>
+                          <span>{t('delete')}</span>
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -155,7 +157,7 @@ export default function SupplierList({ suppliers, categories, onAddSupplier, onU
             ) : (
               <TableRow>
                 <TableCell colSpan={5} className="h-24 text-center">
-                  No results found.
+                  {t('noResultsFound')}
                 </TableCell>
               </TableRow>
             )}
@@ -175,13 +177,13 @@ export default function SupplierList({ suppliers, categories, onAddSupplier, onU
        <AlertDialog open={!!supplierToDelete} onOpenChange={(open) => !open && setSupplierToDelete(undefined)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogTitle>{t('areYouAbsolutelySure')}</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the supplier "{supplierToDelete?.companyName}".
+              {t('deleteSupplierWarning').replace('{supplierName}', supplierToDelete?.companyName || '')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setSupplierToDelete(undefined)}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel onClick={() => setSupplierToDelete(undefined)}>{t('cancel')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 if(supplierToDelete) {
@@ -191,7 +193,7 @@ export default function SupplierList({ suppliers, categories, onAddSupplier, onU
               }}
               variant="destructive"
             >
-              Delete
+              {t('delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -25,6 +25,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '
 import { cn } from '@/lib/utils';
 import { Check } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { useLocale } from '@/lib/i18n/locale-provider';
 
 const supplierFormSchema = z.object({
   companyName: z.string().min(2, { message: 'Company name must be at least 2 characters.' }),
@@ -51,6 +52,7 @@ export function SupplierForm({ isOpen, onOpenChange, supplierToEdit, onAddSuppli
   const { toast } = useToast();
   const [isSuggesting, setIsSuggesting] = React.useState(false);
   const [suggestedCategories, setSuggestedCategories] = React.useState<string[]>([]);
+  const { t } = useLocale();
   
   const form = useForm<SupplierFormValues>({
     resolver: zodResolver(supplierFormSchema),
@@ -147,9 +149,9 @@ export function SupplierForm({ isOpen, onOpenChange, supplierToEdit, onAddSuppli
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{supplierToEdit ? 'Edit Supplier' : 'Add New Supplier'}</DialogTitle>
+          <DialogTitle>{supplierToEdit ? t('editSupplier') : t('addSupplier')}</DialogTitle>
           <DialogDescription>
-            {supplierToEdit ? 'Update the details of the existing supplier.' : 'Fill in the details to add a new supplier.'}
+            {supplierToEdit ? t('editSupplierDescription') : t('addSupplierDescription')}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -159,17 +161,16 @@ export function SupplierForm({ isOpen, onOpenChange, supplierToEdit, onAddSuppli
               name="companyName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Company Name</FormLabel>
-                  <FormControl><Input placeholder="e.g., Acme Inc." {...field} /></FormControl>
+                  <FormLabel>{t('companyName')}</FormLabel>
+                  <FormControl><Input placeholder={t('companyNamePlaceholder')} {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
             
-            {/* Dynamic Fields */}
-            {[{label: 'Contact Persons', name: 'contactPersons', fields: contactPersons, append: appendPerson, remove: removePerson},
-              {label: 'Phone Numbers', name: 'contactPhoneNumbers', fields: phoneNumbers, append: appendPhone, remove: removePhone},
-              {label: 'Emails', name: 'emails', fields: emails, append: appendEmail, remove: removeEmail},
+            {[{label: t('contactPersons'), name: 'contactPersons', fields: contactPersons, append: appendPerson, remove: removePerson},
+              {label: t('phoneNumbers'), name: 'contactPhoneNumbers', fields: phoneNumbers, append: appendPhone, remove: removePhone},
+              {label: t('emails'), name: 'emails', fields: emails, append: appendEmail, remove: removeEmail},
              ].map(group => (
               <div key={group.name} className="space-y-2">
                 <FormLabel>{group.label}</FormLabel>
@@ -192,7 +193,7 @@ export function SupplierForm({ isOpen, onOpenChange, supplierToEdit, onAddSuppli
                     />
                   ))}
                  <Button type="button" variant="outline" size="sm" onClick={() => group.append('')} disabled={group.fields.length >= 4}>
-                    <Plus className="mr-2 h-4 w-4" /> Add
+                    <Plus className="mr-2 h-4 w-4" /> {t('add')}
                 </Button>
               </div>
             ))}
@@ -202,8 +203,8 @@ export function SupplierForm({ isOpen, onOpenChange, supplierToEdit, onAddSuppli
               name="province"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Province</FormLabel>
-                  <FormControl><Input placeholder="e.g., California" {...field} /></FormControl>
+                  <FormLabel>{t('province')}</FormLabel>
+                  <FormControl><Input placeholder={t('provincePlaceholder')} {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -214,8 +215,8 @@ export function SupplierForm({ isOpen, onOpenChange, supplierToEdit, onAddSuppli
               name="observations"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Observations</FormLabel>
-                  <FormControl><Textarea placeholder="Any notes about this supplier..." {...field} /></FormControl>
+                  <FormLabel>{t('observations')}</FormLabel>
+                  <FormControl><Textarea placeholder={t('observationsPlaceholder')} {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -226,7 +227,7 @@ export function SupplierForm({ isOpen, onOpenChange, supplierToEdit, onAddSuppli
               name="categories"
               render={({ field }) => (
                 <FormItem className="flex flex-col">
-                  <FormLabel>Categories</FormLabel>
+                  <FormLabel>{t('categories')}</FormLabel>
                    <div className="flex items-start gap-2">
                      <Popover>
                         <PopoverTrigger asChild>
@@ -238,13 +239,13 @@ export function SupplierForm({ isOpen, onOpenChange, supplierToEdit, onAddSuppli
                               !field.value?.length && 'text-muted-foreground'
                             )}
                           >
-                            Select categories
+                            {t('selectCategories')}
                           </Button>
                         </PopoverTrigger>
                         <PopoverContent className="w-[300px] p-0">
                           <Command>
-                            <CommandInput placeholder="Search categories..." />
-                            <CommandEmpty>No category found.</CommandEmpty>
+                            <CommandInput placeholder={t('searchCategories')} />
+                            <CommandEmpty>{t('noCategoryFound')}</CommandEmpty>
                             <CommandGroup>
                               {allCategories.map(category => (
                                 <CommandItem
@@ -276,7 +277,7 @@ export function SupplierForm({ isOpen, onOpenChange, supplierToEdit, onAddSuppli
                         ) : (
                           <Sparkles className="mr-2 h-4 w-4 text-primary" />
                         )}
-                        Suggest
+                        {t('suggest')}
                       </Button>
                    </div>
                   <div className="flex flex-wrap gap-2 mt-2">
@@ -295,7 +296,7 @@ export function SupplierForm({ isOpen, onOpenChange, supplierToEdit, onAddSuppli
                   </div>
                    {suggestedCategories.length > 0 && (
                     <div className="mt-2 p-2 border rounded-md bg-muted/50">
-                        <p className="text-sm font-medium mb-2">AI Suggestions:</p>
+                        <p className="text-sm font-medium mb-2">{t('aiSuggestions')}</p>
                         <div className="flex flex-wrap gap-2">
                             {suggestedCategories.map((catName, i) => (
                                 <Button type="button" key={`${catName}-${i}`} size="sm" variant="outline" className="bg-background" onClick={() => addSuggestedCategory(catName)}>
@@ -311,9 +312,9 @@ export function SupplierForm({ isOpen, onOpenChange, supplierToEdit, onAddSuppli
             />
 
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{t('cancel')}</Button>
               <Button type="submit" className="bg-primary hover:bg-primary/90">
-                {supplierToEdit ? 'Save Changes' : 'Add Supplier'}
+                {supplierToEdit ? t('saveChanges') : t('addSupplier')}
               </Button>
             </DialogFooter>
           </form>

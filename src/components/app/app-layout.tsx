@@ -14,24 +14,26 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { initialCategories, initialProjects, initialSuppliers, type Category, type Project, type Supplier } from '@/lib/data';
-import { Building2, FolderKanban, List, LogOut, Settings } from 'lucide-react';
+import { Building2, FolderKanban, List, LogOut, Settings, Languages } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import SupplierList from './supplier-list';
 import CategoryManager from './category-manager';
 import ProjectsView from './projects-view';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Button } from '../ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '../ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuRadioGroup, DropdownMenuRadioItem } from '../ui/dropdown-menu';
+import { useLocale } from '@/lib/i18n/locale-provider';
 
 type View = 'suppliers' | 'categories' | 'projects';
 
 export function AppLayout() {
   const [view, setView] = React.useState<View>('suppliers');
   
+  const { t, setLocale, locale } = useLocale();
   // In a real app, this data would come from an API.
   // We use client-side state for this prototype.
   const [suppliers, setSuppliers] = React.useState<Supplier[]>(initialSuppliers);
-  const [categories, setCategories] = React.useState<Category[]>(initialCategories);
+  const [categories, setCategories] = React.useState<Category[]>(initialCategories.map(c => ({...c, name: t(c.name)})));
   const [projects, setProjects] = React.useState<Project[]>(initialProjects);
 
   const addSupplier = (supplier: Supplier) => {
@@ -118,30 +120,30 @@ export function AppLayout() {
               <SidebarMenuButton
                 onClick={() => setView('suppliers')}
                 isActive={view === 'suppliers'}
-                tooltip="Suppliers"
+                tooltip={t('suppliers')}
               >
                 <Building2 />
-                <span>Suppliers</span>
+                <span>{t('suppliers')}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton
                 onClick={() => setView('categories')}
                 isActive={view === 'categories'}
-                tooltip="Categories"
+                tooltip={t('categories')}
               >
                 <List />
-                <span>Categories</span>
+                <span>{t('categories')}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton
                 onClick={() => setView('projects')}
                 isActive={view === 'projects'}
-                tooltip="Projects"
+                tooltip={t('projects')}
               >
                 <FolderKanban />
-                <span>Projects</span>
+                <span>{t('projects')}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -155,7 +157,7 @@ export function AppLayout() {
                   <AvatarFallback>U</AvatarFallback>
                 </Avatar>
                  <div className="text-left group-data-[collapsible=icon]:hidden">
-                  <p className="font-medium text-sm">User</p>
+                  <p className="font-medium text-sm">{t('user')}</p>
                   <p className="text-xs text-muted-foreground">user@email.com</p>
                 </div>
               </Button>
@@ -163,7 +165,7 @@ export function AppLayout() {
             <DropdownMenuContent className="w-56 mb-2" align="end" forceMount>
               <DropdownMenuLabel className="font-normal">
                  <div className="flex flex-col space-y-1">
-                  <p className="text-sm font-medium leading-none">User</p>
+                  <p className="text-sm font-medium leading-none">{t('user')}</p>
                   <p className="text-xs leading-none text-muted-foreground">
                     user@email.com
                   </p>
@@ -172,22 +174,36 @@ export function AppLayout() {
               <DropdownMenuSeparator />
               <DropdownMenuItem>
                 <Settings className="mr-2 h-4 w-4" />
-                <span>Settings</span>
+                <span>{t('settings')}</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem>
                  <LogOut className="mr-2 h-4 w-4" />
-                <span>Log out</span>
+                <span>{t('logOut')}</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+           <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" className="w-full justify-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:w-auto group-data-[collapsible=icon]:h-auto group-data-[collapsible=icon]:p-2">
+                  <Languages className="h-4 w-4" />
+                  <span className="ml-2 group-data-[collapsible=icon]:hidden">{t('language')}</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-40">
+                <DropdownMenuRadioGroup value={locale} onValueChange={(value) => setLocale(value as 'en' | 'es')}>
+                  <DropdownMenuRadioItem value="en">English</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="es">Español</DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset className="max-w-full overflow-x-hidden">
         <header className="flex h-14 items-center gap-4 border-b bg-card px-6">
             <SidebarTrigger className="md:hidden" />
             <div className="flex-1">
-                <h2 className="text-xl font-semibold capitalize">{view}</h2>
+                <h2 className="text-xl font-semibold capitalize">{t(view)}</h2>
             </div>
         </header>
         <main className="flex-1 p-4 md:p-6">

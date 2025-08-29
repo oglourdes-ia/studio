@@ -28,11 +28,11 @@ export interface Project {
 }
 
 export const initialCategories: Category[] = [
-  { id: '1', name: 'IT Hardware' },
-  { id: '2', name: 'Office Supplies' },
-  { id: '3', name: 'Marketing Services' },
-  { id: '4', name: 'Consulting' },
-  { id: '5', name: 'Logistics' },
+  { id: '1', name: 'itHardware' },
+  { id: '2', name: 'officeSupplies' },
+  { id: '3', name: 'marketingServices' },
+  { id: '4', name: 'consulting' },
+  { id: '5', name: 'logistics' },
 ];
 
 export const initialSuppliers: Supplier[] = [

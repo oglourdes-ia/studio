@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Plus, Trash2, List } from 'lucide-react';
 import type { Category } from '@/lib/data';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '../ui/alert-dialog';
+import { useLocale } from '@/lib/i18n/locale-provider';
 
 interface CategoryManagerProps {
   categories: Category[];
@@ -16,6 +17,7 @@ interface CategoryManagerProps {
 
 export default function CategoryManager({ categories, onAddCategory, onDeleteCategory }: CategoryManagerProps) {
   const [newCategoryName, setNewCategoryName] = useState('');
+  const { t } = useLocale();
 
   const handleAddCategory = () => {
     if (newCategoryName.trim()) {
@@ -31,19 +33,19 @@ export default function CategoryManager({ categories, onAddCategory, onDeleteCat
     <div className="max-w-2xl mx-auto">
       <Card>
         <CardHeader>
-          <CardTitle>Manage Categories</CardTitle>
-          <CardDescription>Add or remove supplier categories from your system.</CardDescription>
+          <CardTitle>{t('manageCategories')}</CardTitle>
+          <CardDescription>{t('manageCategoriesDescription')}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex gap-2 mb-6">
             <Input
               value={newCategoryName}
               onChange={(e) => setNewCategoryName(e.target.value)}
-              placeholder="New category name"
+              placeholder={t('newCategoryPlaceholder')}
               onKeyDown={(e) => e.key === 'Enter' && handleAddCategory()}
             />
             <Button onClick={handleAddCategory} className="bg-accent text-accent-foreground hover:bg-accent/90">
-              <Plus className="mr-2 h-4 w-4" /> Add
+              <Plus className="mr-2 h-4 w-4" /> {t('add')}
             </Button>
           </div>
 
@@ -66,15 +68,15 @@ export default function CategoryManager({ categories, onAddCategory, onDeleteCat
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                          <AlertDialogTitle>{t('areYouSure')}</AlertDialogTitle>
                           <AlertDialogDescription>
-                            This will permanently delete the "{category.name}" category and remove it from all suppliers. This action cannot be undone.
+                            {t('deleteCategoryWarning', `This will permanently delete the "${category.name}" category and remove it from all suppliers. This action cannot be undone.`).replace('{categoryName}', category.name)}
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
                           <AlertDialogAction onClick={() => onDeleteCategory(category.id)} variant="destructive">
-                            Delete
+                            {t('delete')}
                           </AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>
@@ -82,7 +84,7 @@ export default function CategoryManager({ categories, onAddCategory, onDeleteCat
                   </div>
                 ))
             ) : (
-              <p className="text-center text-muted-foreground py-4">No categories found. Add one to get started.</p>
+              <p className="text-center text-muted-foreground py-4">{t('noCategoriesFound')}</p>
             )}
           </div>
         </CardContent>
